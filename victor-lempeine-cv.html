@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Victor Lempeine — Freelance Writer & Developer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0a;
+      --surface:   #111111;
+      --border:    #222222;
+      --accent:    #c8f24e;
+      --accent2:   #4ef2a0;
+      --text:      #e8e8e8;
+      --muted:     #777;
+      --mono:      'DM Mono', monospace;
+      --serif:     'Playfair Display', serif;
+      --sans:      'Syne', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* === NOISE TEXTURE OVERLAY === */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* === HERO === */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 60px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(200,242,78,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      animation: pulse 6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.1); opacity: 0.7; }
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 12px;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+
+    .hero-name {
+      font-family: var(--serif);
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.4s;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-role {
+      font-family: var(--sans);
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.6s;
+    }
+
+    .hero-desc {
+      max-width: 560px;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #aaa;
+      margin-top: 36px;
+      font-family: var(--mono);
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.8s;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      margin-top: 44px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1s;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0a0a;
+    }
+    .btn-primary:hover { background: #d9ff55; transform: translateY(-2px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    .location-badge {
+      position: absolute;
+      bottom: 40px;
+      right: 60px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1.2s;
+    }
+
+    .location-badge::before {
+      content: '◎';
+      color: var(--accent);
+    }
+
+    /* === SECTION SHARED === */
+    section {
+      padding: 80px 60px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 48px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* === SKILLS === */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .skill-card:hover::before { width: 100%; }
+    .skill-card:hover { border-color: #333; transform: translateY(-3px); }
+
+    .skill-name {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .skill-type {
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* === EXPERIENCE === */
+    .exp-card {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 40px;
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s ease;
+    }
+
+    .exp-card.visible { opacity: 1; transform: translateY(0); }
+    .exp-card:last-child { border-bottom: none; }
+
+    .exp-meta { padding-top: 4px; }
+
+    .exp-date {
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .exp-company {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .exp-title {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .exp-body {
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: #aaa;
+    }
+
+    .exp-body ul {
+      list-style: none;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exp-body ul li::before {
+      content: '→ ';
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* === SPECIALTIES === */
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .spec-item {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+
+    .spec-item:last-child { border-bottom: none; }
+
+    .spec-item:hover .spec-num { color: var(--accent); }
+    .spec-item:hover .spec-title { letter-spacing: 0.02em; }
+
+    .spec-num {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      width: 32px;
+      flex-shrink: 0;
+      transition: color 0.2s;
+    }
+
+    .spec-title {
+      font-family: var(--sans);
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      font-weight: 700;
+      transition: letter-spacing 0.3s ease;
+      flex: 1;
+    }
+
+    .spec-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      background: rgba(78,242,160,0.07);
+      border: 1px solid rgba(78,242,160,0.2);
+      padding: 4px 10px;
+    }
+
+    /* === CONTACT === */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .contact-headline {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .contact-headline em { font-style: italic; color: var(--accent); }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.25s ease;
+    }
+
+    .contact-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateX(6px);
+    }
+
+    .contact-link-icon {
+      font-size: 1.1rem;
+      width: 24px;
+      text-align: center;
+    }
+
+    .contact-link-label {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+    }
+
+    .contact-link-value {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    /* === FOOTER === */
+    footer {
+      padding: 32px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    footer span { color: var(--accent); }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .hero, section { padding: 60px 24px; }
+      .exp-card { grid-template-columns: 1fr; gap: 12px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+      .location-badge { position: static; margin-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="tag">Available for Freelance</div>
+    <h1 class="hero-name">Victor<br/><em>Lempeine</em></h1>
+    <p class="hero-role">Freelance Writer · PHP/Python Developer · WordPress Expert</p>
+    <p class="hero-desc">
+      I'm Vic — a freelance writer and ghostwriter with a PHP/Laravel background.
+      I help startups, bloggers, and SaaS brands turn complex ideas into clear,
+      engaging, and conversion-focused content.<br/><br/>
+      I write like I code: <strong style="color:var(--accent)">clean, structured, and effective.</strong>
+    </p>
+    <div class="hero-cta">
+      <a href="https://www.victorlempeine.com" target="_blank" class="btn btn-primary">Visit Website</a>
+      <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+    </div>
+    <div class="location-badge">New York, USA · Self-Employed</div>
+  </div>
+
+  <!-- SPECIALTIES -->
+  <section>
+    <div class="section-label">What I Do</div>
+    <div class="spec-list">
+      <div class="spec-item">
+        <span class="spec-num">01</span>
+        <span class="spec-title">Tech Explainers</span>
+        <span class="spec-tag">PHP · Python · AI</span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-num">02</span>
+        <span class="spec-title">Ghostwriting for Founders</span>
+        <span class="spec-tag">Long-form · Thought Leadership</span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-num">03</span>
+        <span class="spec-title">Business & Freelancing Content</span>
+        <span class="spec-tag">Strategy · Conversion</span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-num">04</span>
+        <span class="spec-title">WordPress Development</span>
+        <span class="spec-tag">Themes · Plugins · CMS</span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-num">05</span>
+        <span class="spec-title">Online Writing & Copywriting</span>
+        <span class="spec-tag">Blogs · SaaS · Startups</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section>
+    <div class="section-label">Skills & Tools</div>
+    <div class="skills-grid">
+      <div class="skill-card"><div class="skill-name">PHP / Laravel</div><div class="skill-type">Backend Dev</div></div>
+      <div class="skill-card"><div class="skill-name">Python</div><div class="skill-type">Scripting · Automation</div></div>
+      <div class="skill-card"><div class="skill-name">WordPress</div><div class="skill-type">CMS · Themes · Plugins</div></div>
+      <div class="skill-card"><div class="skill-name">Ghostwriting</div><div class="skill-type">Long-form Content</div></div>
+      <div class="skill-card"><div class="skill-name">Copywriting</div><div class="skill-type">Conversion-focused</div></div>
+      <div class="skill-card"><div class="skill-name">SEO Writing</div><div class="skill-type">Blogs · Articles</div></div>
+      <div class="skill-card"><div class="skill-name">Tech Writing</div><div class="skill-type">AI · Dev Topics</div></div>
+      <div class="skill-card"><div class="skill-name">Content Strategy</div><div class="skill-type">SaaS · Startups</div></div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section>
+    <div class="section-label">Experience</div>
+    <div class="exp-card">
+      <div class="exp-meta">
+        <div class="exp-date">Present</div>
+        <div class="exp-company">www.victorlempeine.com</div>
+      </div>
+      <div class="exp-detail">
+        <div class="exp-title">Developer & Freelance Writer</div>
+        <div class="exp-body">
+          Self-employed across PHP/Python development, WordPress, and online writing.
+          Working with startups, bloggers, and SaaS brands worldwide.
+          <ul>
+            <li>Build and maintain PHP/Laravel web applications</li>
+            <li>Develop custom WordPress themes and plugins</li>
+            <li>Write conversion-focused tech content and ghostwrite for founders</li>
+            <li>Deliver business and freelancing content for SaaS brands</li>
+            <li>Open to ongoing content partnerships and freelance writing projects</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-label">Let's Work Together</div>
+    <div class="contact-grid">
+      <div>
+        <h2 class="contact-headline">Open to <em>Freelance</em> & Partnerships</h2>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.8;margin-top:24px;">
+          Available for freelance writing, ghostwriting,
+          PHP/Python development, and ongoing content partnerships.
+          DM or email for samples and rates.
+        </p>
+      </div>
+      <div class="contact-links">
+        <a href="https://www.victorlempeine.com" target="_blank" class="contact-link">
+          <span class="contact-link-icon">🌐</span>
+          <span class="contact-link-label">Website</span>
+          <span class="contact-link-value">victorlempeine.com</span>
+        </a>
+        <a href="https://www.linkedin.com/in/victor-lempeine-5b2aa110b" target="_blank" class="contact-link">
+          <span class="contact-link-icon">💼</span>
+          <span class="contact-link-label">LinkedIn</span>
+          <span class="contact-link-value">Victor Lempeine</span>
+        </a>
+        <a href="mailto:contact@victorlempeine.com" class="contact-link">
+          <span class="contact-link-icon">✉️</span>
+          <span class="contact-link-label">Email</span>
+          <span class="contact-link-value">Send a message</span>
+        </a>
+        <div class="contact-link" style="border-color:#333;cursor:default;">
+          <span class="contact-link-icon">📍</span>
+          <span class="contact-link-label">Location</span>
+          <span class="contact-link-value">New York, USA</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>© 2025 <span>Victor Lempeine</span></div>
+    <div>Built with precision · New York, USA</div>
+  </footer>
+
+  <script>
+    // Scroll-triggered reveal for experience cards
+    const cards = document.querySelectorAll('.exp-card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 120);
+        }
+      });
+    }, { threshold: 0.1 });
+    cards.forEach(c => observer.observe(c));
+  </script>
+</body>
+</html>
